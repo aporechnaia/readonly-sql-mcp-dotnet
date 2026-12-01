@@ -3,7 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using ReadOnlySqlMcp;
 using ReadOnlySqlMcp.Providers;
+
+AppContext.SetSwitch("Npgsql.EnableSqlRewriting", false);
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -22,6 +25,12 @@ var connectionString = builder.Configuration.GetConnectionString("Postgres")
 
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<IDatabaseProvider, PostgresProvider>();
+
+builder.Services.AddOptions<QueryOptions>()
+    .Bind(builder.Configuration.GetSection(QueryOptions.SectionName))
+    .Validate(o => o.QueryTimeoutSeconds > 0 && o.MaxRows > 0 && o.MaxQueryLength > 0,
+              "Mcp limits must be positive numbers.")
+    .ValidateOnStart();
 
 builder.Services
     .AddMcpServer()
