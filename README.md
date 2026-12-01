@@ -1,5 +1,6 @@
 # readonly-sql-mcp-dotnet
 
+![Tests](https://github.com/aporechnaia/readonly-sql-mcp-dotnet/actions/workflows/tests.yml/badge.svg)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![MCP](https://img.shields.io/badge/MCP-server-black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-336791)
