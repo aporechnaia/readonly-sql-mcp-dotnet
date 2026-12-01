@@ -9,6 +9,8 @@ public sealed class PostgresProvider(
     IOptions<QueryOptions> options,
     ILogger<PostgresProvider> logger) : IDatabaseProvider
 {
+    public string EngineName => "PostgreSQL";
+    
     public async Task<IReadOnlyList<TableInfo>> ListTablesAsync(CancellationToken cancellationToken)
     {
         const string sql = """

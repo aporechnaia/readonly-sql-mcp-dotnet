@@ -28,7 +28,8 @@ public static class ResultFormatter
 
 		var text = new StringBuilder();
 
-		text.AppendLine("| " + string.Join(" | ", result.Columns.Select(Escape)) + " |");
+		var headers = result.Columns.Select((name, i) => string.IsNullOrEmpty(name) ? $"column{i + 1}" : name);
+		text.AppendLine("| " + string.Join(" | ", headers.Select(Escape)) + " |");
 		text.AppendLine("|" + string.Concat(Enumerable.Repeat(" --- |", result.Columns.Count)));
 
 		foreach (var row in result.Rows)
@@ -59,6 +60,7 @@ public static class ResultFormatter
 				dt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC",
 			DateTime dt => dt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
 			DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+			DateTimeOffset dto => dto.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture),
 			IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
 			_ => value.ToString() ?? ""
 		};
