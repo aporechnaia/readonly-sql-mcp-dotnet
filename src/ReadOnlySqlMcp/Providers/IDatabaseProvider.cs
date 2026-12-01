@@ -1,9 +1,13 @@
 namespace ReadOnlySqlMcp.Providers;
 
-/// <summary>A table or view the server can read.</summary>
+/// <summary>
+/// A table or view the server can read.
+/// </summary>
 public sealed record TableInfo(string Schema, string Name, string Type);
 
-/// <summary>One column of a table.</summary>
+/// <summary>
+/// One column of a table.
+/// </summary>
 public sealed record ColumnInfo(
     string Name,
     string DataType,
@@ -21,9 +25,16 @@ public sealed record QueryResult(
     IReadOnlyList<object?[]> Rows,
     bool Truncated);
 
-/// <summary>Read-only access to a database. One implementation per database engine.</summary>
+/// <summary>
+/// Read-only access to a database. One implementation per database engine.
+/// </summary>
 public interface IDatabaseProvider
 {
+    /// <summary>
+    /// Database engine name shown to the client, for example "PostgreSQL".
+    /// </summary>
+    string EngineName { get; }
+
     Task<IReadOnlyList<TableInfo>> ListTablesAsync(CancellationToken cancellationToken);
 
     /// <summary>
