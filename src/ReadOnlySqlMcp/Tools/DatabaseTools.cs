@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Text;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using ReadOnlySqlMcp.Providers;
+using ReadOnlySqlMcp.Services;
 
 namespace ReadOnlySqlMcp.Tools;
 
@@ -37,20 +39,17 @@ public sealed class DatabaseTools(IDatabaseProvider database)
     {
         if (string.IsNullOrWhiteSpace(table))
         {
-            return "Table name is required.";
+            throw new McpException("Table name is required.");
         }
 
         var parts = table.Trim().Split('.', 2);
         var schema = parts.Length == 2 ? parts[0] : null;
         var name = parts[^1];
 
-        var columns = await database.DescribeTableAsync(schema, name, cancellationToken);
-
-        if (columns is null)
-        {
-            return $"Table '{table}' was not found or is not readable. " +
-                   "Call list_tables to see available tables.";
-        }
+        var columns = await database.DescribeTableAsync(schema, name, cancellationToken)
+            ?? throw new McpException(
+                $"Table '{table}' was not found or is not readable. " +
+                "Call list_tables to see available tables.");
 
         var result = new StringBuilder();
         result.AppendLine($"Table {table}:");
@@ -67,5 +66,28 @@ public sealed class DatabaseTools(IDatabaseProvider database)
         }
 
         return result.ToString();
+    }
+
+    [McpServerTool(Name = "run_query", ReadOnly = true)]
+    [Description("Runs one read-only SQL query (PostgreSQL dialect) and returns the result as a table. " +
+                 "Only reading is allowed: writes, schema changes and multiple statements are rejected. " +
+                 "Queries have a time limit and results are cut to a maximum number of rows, " +
+                 "so prefer WHERE, aggregates (COUNT, SUM, AVG) and LIMIT over fetching whole tables. " +
+                 "Call describe_table first to get exact column names.")]
+    public async Task<string> RunQueryAsync(
+        [Description("A single SQL query, for example: " +
+                     "SELECT full_name, country FROM customers WHERE country = 'USA'")]
+        string sql,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await database.RunQueryAsync(sql, cancellationToken);
+            return ResultFormatter.Format(result);
+        }
+        catch (QueryException ex)
+        {
+            throw new McpException(ex.Message, ex);
+        }
     }
 }
