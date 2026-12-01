@@ -69,6 +69,8 @@ Errors come back as MCP tool errors with a short, actionable message
 (for example, *"Only read-only queries are allowed"* or *"Query timed out after 5 s"*),
 so the model can fix its query instead of guessing.
 
+The safety checks are covered by unit tests — see [Tests](#tests).
+
 > On SQL Server, column default values are not shown by `describe_table`:
 > reading them requires the `VIEW DEFINITION` permission, and the server deliberately runs with the minimum.
 
@@ -175,6 +177,16 @@ dotnet build
 npx @modelcontextprotocol/inspector dotnet "<absolute path>/src/ReadOnlySqlMcp/bin/Debug/net10.0/ReadOnlySqlMcp.dll"
 ```
 
+### Tests
+
+```bash
+dotnet test
+```
+
+Unit tests need no database. They cover result formatting (culture-independent numbers and dates,
+escaping, truncation) and the SQL Server statement check (statements without semicolons,
+writes, `SELECT ... INTO`, `GO` batches, syntax errors).
+
 ## Configuration
 
 All settings can be set as environment variables (or user secrets):
@@ -197,6 +209,7 @@ src/ReadOnlySqlMcp/
 ├── Providers/              IDatabaseProvider with PostgreSQL and SQL Server implementations
 ├── Services/               result formatting (Markdown tables)
 └── Tools/                  the MCP tools Claude can call
+tests/ReadOnlySqlMcp.Tests/ unit tests (xUnit), no database needed
 db/postgres/                PostgreSQL sample database and read-only role
 db/sqlserver/               SQL Server sample database and read-only login
 ```
@@ -205,7 +218,7 @@ db/sqlserver/               SQL Server sample database and read-only login
 
 - [x] PostgreSQL support
 - [x] Microsoft SQL Server support
-- [ ] Unit tests for result formatting and the T-SQL statement check
+- [x] Unit tests for result formatting and the T-SQL statement check
 
 ## Author
 
