@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ReadOnlySqlMcp/ReadOnlySqlMcp.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReadOnlySqlMcp.Tests/ReadOnlySqlMcp.Tests.csproj" />
+  </Folder>
 </Solution>
